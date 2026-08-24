@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الهروب الرقمي - مركز التميز لأمن المعلومات</title>
+    <style>
+        :root {
+            /* الهوية اللونية لمركز التميز لأمن المعلومات CoEIA */
+            --primary-blue: #0070B8;       /* الأزرق الرئيسي من الدليل */
+            --light-blue: #338DC6;         /* الأزرق الفاتح للتفاعلات */
+            --bg-light-blue: #EAF4FA;      /* خلفية التحديد */
+            --primary-gray: #757575;       /* الرمادي الأساسي */
+            --bg-dark: #0f172a;           /* خلفية الصفحة الداكنة الاحترافية */
+            --card-bg: #1e293b;           /* خلفية البطاقات */
+            --card-border: #334155;       /* حدود البطاقات */
+            --text-white: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background-color: var(--card-bg);
+            border: 2px solid var(--primary-blue);
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 112, 184, 0.25);
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .logo-container svg {
+            max-width: 220px;
+            height: auto;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #ffffff;
+            margin: 10px 0 5px 0;
+            letter-spacing: 0.5px;
+            font-size: 24px;
+        }
+
+        .header p {
+            color: var(--primary-blue);
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .timer-bar {
+            background-color: #0f172a;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: #f59e0b;
+            margin-bottom: 20px;
+            border: 1px solid var(--primary-blue);
+        }
+
+        .stage {
+            display: none;
+        }
+
+        .stage.active {
+            display: block;
+        }
+
+        .btn {
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--light-blue);
+            transform: translateY(-1px);
+        }
+
+        .btn-green {
+            background-color: var(--accent-green);
+        }
+
+        .btn-green:hover {
+            background-color: #059669;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .option-card {
+            background-color: #0f172a;
+            border: 1px solid var(--card-border);
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: right;
+            transition: all 0.2s ease;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary-blue);
+            background-color: rgba(0, 112, 184, 0.15);
+        }
+
+        .email-box {
+            background-color: #090d16;
+            border: 1px solid var(--primary-blue);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            margin-bottom: 15px;
+            text-align: right;
+            direction: ltr;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .feedback.error {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        .feedback.success {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .pin-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            direction: ltr;
+        }
+
+        .pin-inputs input {
+            width: 50px;
+            height: 60px;
+            font-size: 24px;
+            text-align: center;
+            background: #0f172a;
+            border: 1px solid var(--primary-blue);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .pin-inputs input:focus {
+            outline: none;
+            border-color: var(--light-blue);
+            box-shadow: 0 0 8px rgba(0, 112, 184, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- شعار مركز التميز لأمن المعلومات -->
+    <div class="logo-container">
+        <svg viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
+            <!-- أيقونة الدرع -->
+            <g transform="translate(170, 5)">
+                <path d="M30 5 L55 18 V45 C55 65 30 78 30 78 C30 78 5 65 5 45 V18 Z" fill="none" stroke="#0070B8" stroke-width="4"/>
+                <path d="M30 12 L48 22 V42 C48 57 30 67 30 67 C30 67 12 57 12 42 V22 Z" fill="#0070B8" opacity="0.15"/>
+                <!-- خطوط الشبكة الداخلية للدرع -->
+                <path d="M20 25 L40 25 M15 35 L45 35 M18 45 L42 45 M25 55 L35 55" stroke="#0070B8" stroke-width="2"/>
+                <path d="M30 15 V65" stroke="#0070B8" stroke-width="2"/>
+            </g>
+            <!-- نص الشعار بالعربي -->
+            <text x="200" y="95" font-family="'Segoe UI', Tahoma, sans-serif" font-size="18" font-weight="bold" fill="#0070B8" text-anchor="middle">
+                مركز التميز لأمن المعلومات
+            </text>
+            <!-- نص الشعار بالإنجليزية -->
+            <text x="200" y="112" font-family="'Segoe UI', Tahoma, sans-serif" font-size="11" font-weight="600" fill="#757575" text-anchor="middle" letter-spacing="0.5">
+                Center of Excellence in Information Assurance
+            </text>
+        </svg>
+    </div>
+
+    <div class="header">
+        <h1>🔒 الهروب الرقمي: أنقذ النظام</h1>
+        <p>تحدي التوعية بالأمن السيبراني</p>
+    </div>
+
+    <div class="timer-bar" id="timer-container" style="display: none;">
+        <span>⏳ الوقت المتبقي:</span>
+        <span id="timer-display">20:00</span>
+    </div>
+
+    <!-- STAGE 0 -->
+    <div id="stage-0" class="stage active">
+        <h2 style="color: var(--primary-blue);">⚠️ النظام يتعرض لهجوم سيبراني!</h2>
+        <p>تم اكتشاف هجوم سيبراني يستهدف المنظمة، وتتعرض البيانات الحساسة لخطر التسريب.</p>
+        <p>لديك <strong>20 دقيقة</strong> لاكتشاف التهديدات، وحل تحديات الأمان، وتأمين النظام قبل أن يحصل المهاجم على صلاحيات كاملة.</p>
+        <button class="btn" onclick="startMission()">بدء المهمة</button>
+    </div>
+
+    <!-- STAGE 1 -->
+    <div id="stage-1" class="stage">
+        <h3 style="color: var(--primary-blue);">المرحلة 1: هجوم التصيد الاحتيالي (Phishing)</h3>
+        <p>قم بتحليل البريد الإلكتروني المشبوه التالي وحدد جميع علامات التصيد الاحتيالي:</p>
+        <div class="email-box">
+            <div style="text-align: right; direction: rtl;">
+                <strong>من:</strong> security-admin@update-your-bank-acc.com<br>
+                <strong>الموضوع:</strong> عاجل: سيتم إيقاف حسابك فوراً<br><br>
+                عزيزي الموظف،<br>
+                يجب عليك التحقق من بيانات حسابك فوراً وإلا سيتم إلغاء وصولك بشكل نهائي خلال ساعة واحدة.<br>
+                <a href="#" style="color: var(--light-blue);">اضغط هنا لتأكيد بياناتك الآن</a>
+            </div>
+        </div>
+        <p>ما هي المؤشرات المشبوهة في هذا البريد؟</p>
+        <div class="options-grid">
+            <div class="option-card" onclick="checkStage1(false)">أ) صيغة التهديد والعجلة فقط</div>
+            <div class="option-card" onclick="checkStage1(false)">B) عنوان المرسل الخارجي فقط</div>
+            <div class="option-card" onclick="checkStage1(true)">ج) صياغة الاستعجال، عنوان المرسل الغريب، طلب البيانات الشخصية، والرابط الخارجي</div>
+            <div class="option-card" onclick="checkStage1(false)">د) البريد آمن وسليم ولا توجد به أي مشكلة</div>
+        </div>
+        <div id="feedback-1" class="feedback"></div>
+    </div>
+
+    <!-- STAGE 2 -->
+    <div id="stage-2" class="stage">
+        <h3 style="color: var(--primary-blue);">المرحلة 2: سياسات الهوية والأمان (Identity & Access)</h3>
+        <p>ترغب المنظمة في رفع مستوى أمان الحسابات ضد هجمات التخمين والمعالجة المباشرة (Brute Force / Credential Stuffing). أي من السياسات التالية تعتبر الأفضل تقنياً؟</p>
+        <div class="options-grid">
+            <div class="option-card" onclick="checkStage2(false)">أ) إلزام الموظفين بتغيير كلمة المرور شهرياً مع استخدام كلمات قصيرة.</div>
+            <div class="option-card" onclick="checkStage2(false)">ب) استخدام كلمة مرور من 8 خانات تحتوي على أرقام ورموز فقط.</div>
+            <div class="option-card" onclick="checkStage2(true)">ج) الاعتماد على عبارات مرور طويلة (Passphrases) تزيد عن 16 خانة مع تفعيل المصادقة المتعددة (MFA).</div>
+            <div class="option-card" onclick="checkStage2(false)">د) حفظ كلمات المرور في ملف نصي مجفر على المكتب الرئيسي.</div>
+        </div>
+        <div id="feedback-2" class="feedback"></div>
+    </div>
+
+    <!-- STAGE 3 -->
+    <div id="stage-3" class="stage">
+        <h3 style="color: var(--primary-blue);">المرحلة 3: أمان محطات العمل (Physical & Endpoint Security)</h3>
+        <div style="background: #0f172a; border: 1px solid var(--primary-gray); padding: 15px; text-align: center; border-radius: 8px; margin-bottom: 15px;">
+            🖥️ <em>غادر أحد الموظفين مكتبه دون تأمين جهازه الذاتي ومسجلاً الدخول لشبكة المنظمة.</em>
+        </div>
+        <p>ما هو التهديد الأمني الفعلي (Security Risk) الناجم عن هذا التصرف؟</p>
+        <div class="options-grid">
+            <div class="option-card" onclick="checkStage3(false)">أ) زيادة استهلاك الطاقة والبطارية للكمبيوتر.</div>
+            <div class="option-card" onclick="checkStage3(true)">ب) إمكانية الوصول غير المصرح للبيانات الحساسة وزرع برمجيات خبيثة عبر التسلل المباشر.</div>
+            <div class="option-card" onclick="checkStage3(false)">ج) بطء أداء الشبكة الداخلية للمنظمة.</div>
+            <div class="option-card" onclick="checkStage3(false)">د) تعرض شاشة الجهاز للاحتراق أو التلف الفني.</div>
+        </div>
+        <div id="feedback-3" class="feedback"></div>
+    </div>
+
+    <!-- STAGE 4 -->
+    <div id="stage-4" class="stage">
+        <h3 style="color: var(--primary-blue);">المرحلة 4: وسائط التخزين والتهديدات المتقدمة (Removable Media Threat)</h3>
+        <div style="background: #0f172a; border: 1px solid var(--primary-gray); padding: 15px; text-align: center; border-radius: 8px; margin-bottom: 15px;">
+            💾 <em>تم العثور على وحدة ذاكرة خارجية (USB) في الممر مكتوب عليها: <strong>"سري للغاية — رواتب الإدارة"</strong> (تكتيك Baiting).</em>
+        </div>
+        <p>ما هو التصرف الأمني المعياري السليم؟</p>
+        <div class="options-grid">
+            <div class="option-card" onclick="checkStage4(false)">أ) توصيل الذاكرة ببيئة معزولة (Sandbox) شخصية لتفحص محتواها بنفسك.</div>
+            <div class="option-card" onclick="checkStage4(true)">ب) تسليم الذاكرة فوراً لفريق تقنية المعلومات / الأمن السيبراني دون توصيلها بأي جهاز.</div>
+            <div class="option-card" onclick="checkStage4(false)">ج) ترك الذاكرة في مكانها حتى يعود صاحبها لاستلامها.</div>
+            <div class="option-card" onclick="checkStage4(false)">د) إعادة تهيئة (Format) الذاكرة واستخدامها لأغراض العمل.</div>
+        </div>
+        <div id="feedback-4" class="feedback"></div>
+    </div>
+
+    <!-- STAGE 5 -->
+    <div id="stage-5" class="stage">
+        <h3 style="color: var(--primary-blue);">المرحلة 5: الاستجابة للحوادث السيبرانية (Incident Response)</h3>
+        <div style="background: #0f172a; border: 1px solid var(--primary-blue); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+            🚨 <strong>تنبيه أمني:</strong> تم رصد محاولة تسجيل دخول ناجحة إلى حسابك من موقع جغرافي مجهول وجهاز غير معروف.
+        </div>
+        <p>ما هو إجراء الاستجابة الأولية الصحيح لتقليل الأضرار (Mitigation)؟</p>
+        <div class="options-grid">
+            <div class="option-card" onclick="checkStage5(false)">أ) الانتظار للتأكد مما إذا كانت هناك محاولات أخرى خلال 24 ساعة.</div>
+            <div class="option-card" onclick="checkStage5(true)">ب) إنهاء الجلسات النشطة (Revoke Sessions)، تغيير كلمة المرور فوراً، والإبلاغ لمركز العمليات الأمنية (SOC).</div>
+            <div class="option-card" onclick="checkStage5(false)">ج) حظر رقم الهاتف الذي أرسل التنبيه فقط.</div>
+            <div class="option-card" onclick="checkStage5(false)">د) إغلاق الجهاز وتأجيل المشكلة لحين العودة للعمل في اليوم التالي.</div>
+        </div>
+        <div id="feedback-5" class="feedback"></div>
+    </div>
+
+    <!-- STAGE 6 -->
+    <div id="stage-6" class="stage">
+        <h3 style="color: var(--primary-blue);">المرحلة 6: القفل النهائي</h3>
+        <p>أدخل رمز الأمان المكون من 4 أرقام الذي جمعته خلال المراحل لتأمين النظام وإغلاقه:</p>
+        <div class="pin-inputs">
+            <input type="text" maxlength="1" id="digit1">
+            <input type="text" maxlength="1" id="digit2">
+            <input type="text" maxlength="1" id="digit3">
+            <input type="text" maxlength="1" id="digit4">
+        </div>
+        <button class="btn btn-green" onclick="verifyFinalCode()">فك قفل النظام وتأمينه</button>
+        <div id="feedback-6" class="feedback"></div>
+    </div>
+
+    <!-- STAGE VICTORY -->
+    <div id="stage-victory" class="stage" style="text-align: center;">
+        <h1 style="color: var(--accent-green); font-size: 36px;">🎉 تم تأمين النظام بنجاح!</h1>
+        <h2>مبارك لك، يا بطل الدفاع السيبراني!</h2>
+        <p>لقد نجحت في التعرف على جميع التهديدات وحماية المنظمة من الهجوم السيبراني.</p>
+        <div style="margin-top: 25px;">
+            <button class="btn" onclick="restartGame()">🔄 إعادة التحدي من البداية</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let timeLeft = 1200;
+    let timerInterval = null;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playCorrectSound() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+    }
+
+    function playErrorSound() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(100, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+    }
+
+    function playTickSound() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+    }
+
+    function playVictorySound() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.1 + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + idx * 0.1);
+            osc.stop(audioCtx.currentTime + idx * 0.1 + 0.3);
+        });
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timeLeft = 1200;
+        document.getElementById('timer-container').style.display = 'flex';
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            document.getElementById('timer-display').innerText = ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')};
+            playTickSound();
+        }, 1000);
+    }
+
+    function startMission() { 
+        startTimer(); 
+        nextStage(1); 
+    }
+
+    function showFeedback(stageId, isSuccess, message) {
+        const fb = document.getElementById('feedback-' + stageId);
+        fb.style.display = 'block';
+        fb.className = 'feedback ' + (isSuccess ? 'success' : 'error');
+        fb.innerHTML = message;
+        if (isSuccess) {
+            playCorrectSound();
+        } else {
+            playErrorSound();
+        }
+    }
+
+    function nextStage(stageNum) {
+        let stages = document.querySelectorAll('.stage');
+        for (let i = 0; i < stages.length; i++) {
+            stages[i].classList.remove('active');
+        }
+        document.getElementById('stage-' + stageNum).classList.add('active');
+    }
+
+    function checkStage1(isCorrect) {
+        if(isCorrect) { 
+            showFeedback(1, true, 'إجابة صحيحة! لقد اكتشفت مؤشرات التصيد الاحتيالي.<br><strong>الرقم الأول من الرمز: 4</strong><br><button class="btn" onclick="nextStage(2)">التالي</button>'); 
+        } else { 
+            showFeedback(1, false, 'إجابة خاطئة. حاول مرة أخرى!'); 
+        }
+    }
+
+    function checkStage2(isCorrect) {
+        if(isCorrect) { 
+            showFeedback(2, true, 'إجابة صحيحة! سياسات Passphrases وMFA توفر حماية متكاملة ضد الاختراق.<br><strong>الرقم الثاني من الرمز: 7</strong><br><button class="btn" onclick="nextStage(3)">التالي</button>'); 
+        } else { 
+            showFeedback(2, false, 'إجابة خاطئة. حاول مرة أخرى!'); 
+        }
+    }
+
+    function checkStage3(isCorrect) {
+        if(isCorrect) { 
+            showFeedback(3, true, 'إجابة صحيحة! ترك الجهاز مفتوحاً يُعرض المنظمة لتسلل مباشر غير مصرح به.<br><strong>الرقم الثالث من الرمز: 2</strong><br><button class="btn" onclick="nextStage(4)">التالي</button>'); 
+        } else { 
+            showFeedback(3, false, 'إجابة خاطئة. حاول مرة أخرى!'); 
+        }
+    }
+
+    function checkStage4(isCorrect) {
+        if(isCorrect) { 
+            showFeedback(4, true, 'إجابة صحيحة! التعامل المعياري السليم هو تسليم الفلاش لمختصي الأمن بدون تجربة.<br><strong>الرقم الرابع من الرمز: 9</strong><br><button class="btn" onclick="nextStage(5)">التالي</button>'); 
+        } else { 
+            showFeedback(4, false, 'إجابة خاطئة. حاول مرة أخرى!'); 
+        }
+    }
+
+    function checkStage5(isCorrect) {
+        if(isCorrect) { 
+            showFeedback(5, true, 'إجابة صحيحة! إلغاء الجلسات والتغيير الفوري لكلمة المرور والإبلاغ هو الإجراء الصحيح.<br><button class="btn" onclick="nextStage(6)">الانتقال لقفل النظام النهائي</button>'); 
+        } else { 
+            showFeedback(5, false, 'إجابة خاطئة. حاول مرة أخرى!'); 
+        }
+    }
+
+    function verifyFinalCode() {
+        const code = document.getElementById('digit1').value + document.getElementById('digit2').value + document.getElementById('digit3').value + document.getElementById('digit4').value;
+        if (code === "4729") {
+            clearInterval(timerInterval);
+            document.getElementById('timer-container').style.display = 'none';
+            playVictorySound();
+            nextStage('victory');
+        } else {
+            showFeedback(6, false, 'الرمز السري غير صحيح. حاول مرة أخرى!');
+        }
+    }
+
+    function restartGame() {
+        clearInterval(timerInterval);
+        document.getElementById('timer-container').style.display = 'none';
+        
+        for(let i = 1; i <= 6; i++) {
+            const fb = document.getElementById('feedback-' + i);
+            if(fb) {
+                fb.style.display = 'none';
+                fb.innerHTML = '';
+            }
+        }
+        
+        for(let i = 1; i <= 4; i++) {
+            const input = document.getElementById('digit' + i);
+            if(input) input.value = '';
+        }
+
+        nextStage(0);
+    }
+</script>
+</body>
